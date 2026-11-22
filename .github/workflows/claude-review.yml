@@ -38,7 +38,10 @@ env:
 jobs:
   review:
     # Draft-PRs werden uebersprungen; bei "ready_for_review" laeuft das Review.
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    # Interne Projekt-Repos (projekt-*) enthalten nur Text/Doku: kein Review.
+    if: >-
+      !contains(github.repository, '/projekt-')
+      && github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -97,10 +100,11 @@ jobs:
   assist:
     # Antworten auf @claude in Kommentaren zu Pull Requests.
     if: >-
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request != null
+      !contains(github.repository, '/projekt-')
+      && ((github.event_name == 'issue_comment' && github.event.issue.pull_request != null
         && contains(github.event.comment.body, '@claude'))
       || (github.event_name == 'pull_request_review_comment'
-        && contains(github.event.comment.body, '@claude'))
+        && contains(github.event.comment.body, '@claude')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -37,6 +37,10 @@ Eingaben: `odoo-version` (Standard `19.0`), `python-version` (Standard `3.12`), 
 
 ## In ein Repo einbinden
 
+> **Nicht für interne Projekt-Repos:** Repos, deren Name mit `projekt-` beginnt (Projektunterlagen,
+> nur Text), werden von beiden Workflows übersprungen, auch wenn die Aufruf-Dateien dort liegen.
+> Dort die Workflows also nicht einbinden.
+
 Am einfachsten über die Vorlagen: *Actions → New workflow* im Repo, Abschnitt der Organisation
 („rivecon Code-Scan“, „rivecon Claude-Review“). Für Repos im persönlichen Account die Dateien aus
 `workflow-templates/` nach `.github/workflows/` kopieren und `$default-branch` durch den Branch ersetzen.

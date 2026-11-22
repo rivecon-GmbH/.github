@@ -37,6 +37,8 @@ env:
 
 jobs:
   scan:
+    # Interne Projekt-Repos (projekt-*) enthalten nur Text/Doku: kein Scan.
+    if: "!contains(github.repository, '/projekt-')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
