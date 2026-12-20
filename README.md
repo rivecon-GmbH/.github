@@ -32,8 +32,11 @@ Eingaben: `odoo-version` (Standard `19.0`), `python-version` (Standard `3.12`), 
 - Reviewt auf Deutsch mit Fokus auf Sicherheit, Odoo-Best-Practices (19/20), Performance bei Recordset-Schleifen
   und Migrationsrisiken.
 - Schreibt **nur Kommentare**; der Aufrufer vergibt `contents: read`, Claude kann nichts committen oder mergen.
-- Benötigt das Secret `ANTHROPIC_API_KEY` (Organisations-Secret; im persönlichen Account je Repo) und die
-  installierte Claude-GitHub-App.
+- Anmeldung über das **Claude-Abo**: Organisations-Secret `CLAUDE_CODE_OAUTH_TOKEN` mit einem Token aus
+  `claude setup-token` (`sk-ant-oat…`). Ältere Aufrufer reichen nur `ANTHROPIC_API_KEY` durch; steht dort ein
+  Abo-Token, erkennt der Workflow ihn am Präfix. Ohne Token läuft die Anmeldung per Workload Identity
+  Federation, abgerechnet über **gekauftes** API-Guthaben – Aktionsguthaben deckt Claude Code nicht ab
+  (Fehler „Credit balance is too low“). Dazu die installierte Claude-GitHub-App.
 
 ## In ein Repo einbinden
 

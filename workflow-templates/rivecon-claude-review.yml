@@ -2,7 +2,8 @@ name: Claude-Review
 
 # Automatisches Review bei Pull Requests (Draft-PRs werden uebersprungen) und
 # Antworten auf Kommentare mit "@claude". Claude schreibt nur Kommentare.
-# Benoetigt das Secret ANTHROPIC_API_KEY (Organisations- oder Repo-Secret).
+# Anmeldung ueber das Organisations-Secret CLAUDE_CODE_OAUTH_TOKEN (Abo-Token aus
+# "claude setup-token"); ohne es per Workload Identity Federation.
 
 on:
   pull_request:
@@ -21,4 +22,5 @@ jobs:
       id-token: write
     uses: rivecon-GmbH/.github/.github/workflows/claude-review.yml@main
     secrets:
+      claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}

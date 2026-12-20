@@ -15,8 +15,14 @@ on:
         type: string
         default: ""
     secrets:
+      claude_code_oauth_token:
+        description: Optional. Abo-Token aus "claude setup-token" (sk-ant-oat...). Hat Vorrang.
+        required: false
       anthropic_api_key:
-        description: Optional. Ohne Key authentifiziert sich der Lauf per Workload Identity Federation.
+        description: >-
+          Optional. API-Schluessel (sk-ant-api...) oder, fuer Aufrufer ohne das Secret oben, ebenfalls
+          ein Abo-Token (sk-ant-oat...). Ohne beides authentifiziert sich der Lauf per Workload Identity
+          Federation.
         required: false
 
 permissions:
@@ -25,6 +31,14 @@ permissions:
   issues: write
   id-token: write
 
+# Anmeldung, in dieser Reihenfolge:
+# 1. Abo-Token (claude_code_oauth_token, oder ein sk-ant-oat...-Wert in anthropic_api_key).
+#    Claude Code laeuft dann ueber das Claude-Abo. Grund: Aktionsguthaben der API-Organisation
+#    gilt nicht fuer Claude Code ("Credit balance is too low", 12/2026). Ein Abo-Token in
+#    anthropic_api_key wird erkannt, damit die bestehenden Aufrufer (reichen nur
+#    ANTHROPIC_API_KEY durch) unveraendert bleiben koennen.
+# 2. API-Schluessel in anthropic_api_key.
+# 3. Workload Identity Federation (abgerechnet ueber gekauftes API-Guthaben).
 # Authentifizierung per Workload Identity Federation (kein API-Key noetig).
 # Die IDs sind Kennungen, keine Zugangsdaten. Die Regel wird nach Repo-Eigentuemer gewaehlt:
 # die Anthropic-Regeln akzeptieren nur Tokens aus genau diesem Workflow.
@@ -54,8 +68,9 @@ jobs:
 
       - uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.anthropic_api_key }}
-          anthropic_federation_rule_id: ${{ github.repository_owner == 'rivecon-GmbH' && env.RULE_ID_ORG || env.RULE_ID_PERSONAL }}
+          claude_code_oauth_token: ${{ secrets.claude_code_oauth_token || (startsWith(secrets.anthropic_api_key, 'sk-ant-oat') && secrets.anthropic_api_key || '') }}
+          anthropic_api_key: ${{ !startsWith(secrets.anthropic_api_key, 'sk-ant-oat') && secrets.claude_code_oauth_token == '' && secrets.anthropic_api_key || '' }}
+          anthropic_federation_rule_id: ${{ secrets.claude_code_oauth_token == '' && secrets.anthropic_api_key == '' && (github.repository_owner == 'rivecon-GmbH' && env.RULE_ID_ORG || env.RULE_ID_PERSONAL) || '' }}
           anthropic_organization_id: ${{ env.ANTHROPIC_ORG_ID }}
           anthropic_service_account_id: ${{ env.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           anthropic_workspace_id: ${{ env.ANTHROPIC_WORKSPACE_ID }}
@@ -114,8 +129,9 @@ jobs:
 
       - uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.anthropic_api_key }}
-          anthropic_federation_rule_id: ${{ github.repository_owner == 'rivecon-GmbH' && env.RULE_ID_ORG || env.RULE_ID_PERSONAL }}
+          claude_code_oauth_token: ${{ secrets.claude_code_oauth_token || (startsWith(secrets.anthropic_api_key, 'sk-ant-oat') && secrets.anthropic_api_key || '') }}
+          anthropic_api_key: ${{ !startsWith(secrets.anthropic_api_key, 'sk-ant-oat') && secrets.claude_code_oauth_token == '' && secrets.anthropic_api_key || '' }}
+          anthropic_federation_rule_id: ${{ secrets.claude_code_oauth_token == '' && secrets.anthropic_api_key == '' && (github.repository_owner == 'rivecon-GmbH' && env.RULE_ID_ORG || env.RULE_ID_PERSONAL) || '' }}
           anthropic_organization_id: ${{ env.ANTHROPIC_ORG_ID }}
           anthropic_service_account_id: ${{ env.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           anthropic_workspace_id: ${{ env.ANTHROPIC_WORKSPACE_ID }}
